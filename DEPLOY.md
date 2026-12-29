@@ -178,7 +178,7 @@ Render's free web services **spin down after 15 minutes without traffic**, and t
 1. **Upgrade the service to a paid instance** (Render → service → **Settings → Instance type**, Starter or above). Always on, no tricks. This is the reliable fix.
 2. **Ping it every 10 minutes** with a free uptime monitor, for example [UptimeRobot](https://uptimerobot.com): New monitor → HTTP(s) → URL `https://<your-api>.onrender.com/actuator/health` → interval 5–10 min. Traffic keeps it awake, and you also get downtime alerts. Caveat: free instances get **750 hours per month per workspace**. One always-on service uses ~720–744 hours, so this only works if it's your *only* free web service. Also check Render's current free-tier terms.
 
-Neon (database) sleeping is fine: it resumes in about a second on the next query.
+Neon (database) sleeping is fine: it resumes in about a second on the next query. It *must* sleep on the free plan: 100 CU-hours a month is about 400 hours at the smallest size, and once they're used up the API can't start (`exceeded the quota`). So `/actuator/health` deliberately skips the database; don't point an uptime monitor at an endpoint that queries it.
 
 ## Good to know (free tiers)
 

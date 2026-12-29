@@ -149,7 +149,7 @@ After the booking transaction **commits** (`@TransactionalEventListener`), the s
 
 - **Retries + DLQ:** 3 attempts with backoff, then the message is dead-lettered to `booking.confirmed.dlq`.
 - **Idempotent consumer:** a redelivered message for an already-ticketed booking is a no-op.
-- **No lost messages:** if RabbitMQ is down at commit time, a scheduled sweeper re-publishes bookings with no ticket after 1 minute.
+- **No lost messages:** if RabbitMQ is down at commit time, an hourly sweeper re-publishes bookings with no ticket.
 
 ### Cancellation and waitlist (event-driven)
 
