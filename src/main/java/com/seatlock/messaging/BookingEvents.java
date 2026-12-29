@@ -82,9 +82,10 @@ class BookingEvents {
     /**
      * If RabbitMQ was down at commit time the message above is lost. This sweeper re-publishes any booking
      * still without a ticket; the consumer is idempotent, so a duplicate is harmless.
-     * shortcut: polling sweep instead of a transactional outbox table, fine at this scale
+     * Hourly, because each run wakes Neon and its free compute quota is limited.
+     * shortcut: a ticket lost to a RabbitMQ outage can be up to an hour late, use a transactional outbox if that matters
      */
-    @Scheduled(fixedDelay = 60_000, initialDelay = 60_000)
+    @Scheduled(fixedDelay = 3_600_000, initialDelay = 60_000)
     @Transactional(readOnly = true)
     public void republishStuck() {
         for (Booking b : bookings.findTop100ByTicketIssuedAtIsNullAndCreatedAtBefore(Instant.now().minus(Duration.ofMinutes(1)))) {
